@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>職安衛與護理考試精要複習系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Accordion Styles */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] summary ~ * {
+            animation: slideDown 0.3s ease-in-out;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Flashcard Styles */
+        .flashcard-container {
+            perspective: 1000px;
+        }
+        .flashcard {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            position: relative;
+        }
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-face {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Hide modules by default */
+        .module-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .module-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .nav-item.active {
+            background-color: #4f46e5; /* Indigo 600 */
+            color: white;
+            border-right: 4px solid #818cf8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col shadow-xl z-20 flex-shrink-0 transition-transform duration-300 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0" id="sidebar">
+        <div class="p-5 flex items-center justify-between bg-slate-950">
+            <h1 class="text-xl font-bold text-white tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-indigo-500"></i>
+                職安衛複習網
+            </h1>
+            <button class="md:hidden text-slate-300 hover:text-white" onclick="toggleSidebar()">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <div class="px-4 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mt-2">考試模組清單</div>
+        
+        <nav class="flex-1 overflow-y-auto py-2 space-y-1" id="nav-menu">
+            <button onclick="switchModule('mod1')" class="nav-item active w-full text-left px-5 py-3 hover:bg-slate-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-3">
+                <i class="fa-solid fa-gavel w-4 text-center"></i> 職安法及子法修訂
+            </button>
+            <button onclick="switchModule('mod2')" class="nav-item w-full text-left px-5 py-3 hover:bg-slate-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-3">
+                <i class="fa-solid fa-triangle-exclamation w-4 text-center"></i> 職安衛生概論
+            </button>
+            <button onclick="switchModule('mod3')" class="nav-item w-full text-left px-5 py-3 hover:bg-slate-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-3">
+                <i class="fa-solid fa-person-praying w-4 text-center"></i> 人因工程檢核
+            </button>
+            <button onclick="switchModule('mod4')" class="nav-item w-full text-left px-5 py-3 hover:bg-slate-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-3">
+                <i class="fa-solid fa-user-doctor w-4 text-center"></i> 選工配工與復工
+            </button>
+            <button onclick="switchModule('mod5')" class="nav-item w-full text-left px-5 py-3 hover:bg-slate-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-3">
+                <i class="fa-solid fa-layer-group w-4 text-center"></i> 傷病預防策略
+            </button>
+            <button onclick="switchModule('mod6')" class="nav-item w-full text-left px-5 py-3 hover:bg-slate-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-3">
+                <i class="fa-solid fa-virus-covid w-4 text-center"></i> 職業傷病個論
+            </button>
+            <button onclick="switchModule('mod7')" class="nav-item w-full text-left px-5 py-3 hover:bg-slate-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-3">
+                <i class="fa-solid fa-scale-balanced w-4 text-center"></i> 傷病補償法規
+            </button>
+            <button onclick="switchModule('mod8')" class="nav-item w-full text-left px-5 py-3 hover:bg-slate-800 hover:text-white transition-colors text-sm font-medium flex items-center gap-3">
+                <i class="fa-solid fa-notes-medical w-4 text-center"></i> 勞工健康保護法規
+            </button>
+        </nav>
+        
+        <div class="p-4 bg-slate-900 border-t border-slate-800">
+            <div class="flex items-center justify-between text-sm">
+                <span>總複習進度</span>
+                <span id="overall-progress" class="font-bold text-indigo-400">0%</span>
+            </div>
+            <div class="w-full bg-slate-700 rounded-full h-2 mt-2">
+                <div id="progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <button onclick="resetProgress()" class="mt-3 text-xs text-slate-500 hover:text-slate-300 w-full text-center underline">重置所有進度</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50 relative w-full">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10 flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <button class="md:hidden text-slate-500 hover:text-slate-800" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800 leading-tight" id="header-title">115年職安法及相關子法修訂重點</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">點擊各區塊展開詳細內容，勾選右側方塊記錄進度。</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:block text-sm font-medium px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg border border-indigo-100">
+                    <i class="fa-solid fa-clock mr-1"></i> 最新法規對照版
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Scroll Area -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth" id="main-scroll-area">
+            
+            <!-- Module 1: 職安法及子法 -->
+            <div id="mod1" class="module-content active max-w-5xl mx-auto pb-12">
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="col-span-2 space-y-4">
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-blue-500">
+                            <h3 class="font-bold text-lg mb-2 flex items-center gap-2"><i class="fa-solid fa-star text-blue-500"></i> 修法五大核心面向</h3>
+                            <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                                <li><b>源頭防災：</b>一定規模工程業主須於發包階段實施風險評估並編列安衛費用(§15-1)。</li>
+                                <li><b>承攬管理：</b>平行及上下統合。交付兩個以上施工者，須指定其一負統合責任(§27-1)。</li>
+                                <li><b>職霸防治：</b>專章法制化。建立內外部調查申訴機制，提供保護(§22-1~3)。</li>
+                                <li><b>提高裁罰：</b>死亡職災刑期上限提高至5年。違反設施規定最高罰鍰由30萬提高至300萬。</li>
+                                <li><b>違法公布：</b>經裁罰者「應」實名公布名稱、負責人、處分日期、違法條文與金額。</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="col-span-1">
+                        <h3 class="font-bold text-slate-700 mb-3 text-sm uppercase tracking-wider">重點名詞記憶 (點擊翻轉)</h3>
+                        <div class="flashcard-container h-32 w-full mb-4" onclick="this.querySelector('.flashcard').classList.toggle('is-flipped')">
+                            <div class="flashcard w-full h-full duration-500">
+                                <div class="flashcard-face bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-md flex items-center justify-center p-4 text-white font-bold text-lg">
+                                    職災報備門檻 (新制)
+                                </div>
+                                <div class="flashcard-face flashcard-back bg-white rounded-xl shadow-md border border-slate-200 flex flex-col items-center justify-center p-4 text-slate-800 text-center">
+                                    <span class="text-3xl font-black text-indigo-600 mb-1">30人</span>
+                                    <span class="text-sm">下修自舊制的50人，精準掌握中小企業職災。全面雲端化陳報。</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-800 mb-4 pb-2 border-b border-slate-200">各子法修訂細節 (內容不省略)</h3>
+                
+                <div class="space-y-4">
+                    <!-- 施行細則 -->
+                    <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                        <div class="absolute right-4 top-4 z-10">
+                            <input type="checkbox" id="chk-mod1-1" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                        </div>
+                        <details class="w-full" open>
+                            <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                職業安全衛生法施行細則
+                                <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-3">
+                                <p><strong>§11 不法侵害權責：</strong>預防是雇主之責。雇主/行政層級負責事前預防與內部調查處置；司法/主管機關負責民刑事(傷害/性騷)實質認定。</p>
+                                <p><strong>§41 安全衛生工作守則升級：</strong>強制納入「機械設備操作程序(SOP)」及「個人防護具(PPE)」的提供、保養與正確使用方式，解決現場不戴防護具亂象。</p>
+                                <p><strong>§36 交付承攬告知：</strong>須告知風險評估結果。對象為承攬人代表人。新增允許使用可查核之電子文件(如 Email/LINE)。得免告知情形：一般辦公/會議室/廁所 (建築物屋頂則不可免)。</p>
+                                <p><strong>§36-1 出租/出借告知 (全新！)：</strong>產權方有責。機械、器具、車輛等於交付使用前，必須以書面或電子文件告知危害。常人熟知風險之文具免告知。</p>
+                                <p><strong>§37, 38 承攬協議組織：</strong>擴大共同作業對象將「勞工」修正為「工作者」(納入自營作業者/派遣工)。明訂須召集「各級承攬人」參與。增列氣候變遷風險(高低溫等不利氣候)須納入協議。</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- 管理辦法 -->
+                    <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                        <div class="absolute right-4 top-4 z-10">
+                            <input type="checkbox" id="chk-mod1-2" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                        </div>
+                        <details class="w-full">
+                            <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                職業安全衛生管理辦法
+                                <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-3">
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li><strong>組織職責明確化：</strong>工作場所負責人(綜理)、各級主管(指揮監督)、管理人員(新增「查核」職責)、委員會(新增定期「考核」績效，可作獎金升遷依據)。</li>
+                                    <li><strong>陳報全面雲端化(§86,87)：</strong>管理單位、人員及委員會之設立變更，皆改為線上登錄「安全衛生履歷智能雲」。</li>
+                                    <li><strong>四大核心程序：</strong>
+                                        <ul class="list-circle pl-5 mt-1 text-sm text-slate-600">
+                                            <li>風險評估(§12-1)：工作前實施一般性風險評估定計畫。</li>
+                                            <li>變更管理(§12-3)：製程變更前辨識危害評估風險。</li>
+                                            <li>採購管理(§12-4)：契約需具合規安衛規範，營繕工程交付設計需納入履約要件。</li>
+                                            <li>承攬與緊急應變(§12-5, 12-6)：多施工者指定一家實施整體統合。應變需含人員清點與撤離機制。</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>績效認可制度轉型(§12-7)：</strong>刪除繁複「認可」程序，改為主動「實施與表揚」(依ISO 45001)，政府退居督導。</li>
+                                    <li><strong>強化設施自動檢查：</strong>
+                                        <ul class="list-circle pl-5 mt-1 text-sm text-slate-600">
+                                            <li>每年：移動起重機測迴轉裝置位移/螺栓扭力；加熱設備燃料安全遮斷裝置。</li>
+                                            <li>每週：施工架「壁連座」間距及連接狀況。</li>
+                                            <li>作業前階段：模板支撐架增訂「混凝土澆置前」檢查。</li>
+                                            <li>每日作業前：協同作業機器人安全功能；氧乙炔特定功能檢點。</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+                    
+                    <!-- 營造標準 & 工程管理 -->
+                    <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                        <div class="absolute right-4 top-4 z-10">
+                            <input type="checkbox" id="chk-mod1-3" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                        </div>
+                        <details class="w-full">
+                            <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                營造標準與工程統合管理辦法
+                                <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-4">
+                                <div>
+                                    <h4 class="font-bold text-indigo-700 mb-1">營造安全衛生設施標準</h4>
+                                    <p class="text-sm bg-indigo-50 p-2 rounded mb-2 border border-indigo-100"><strong>墜落防止優先順序：</strong> 消除(地面完成) > 替代(優先施作永久設備) > 工程控制(護欄護蓋安全網) > 行政管理(警示線限制進入) > 個人防護具(掛安全帶，最後防線效能受人為影響大)。</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-sm">
+                                        <li><strong>雙重把關機制：</strong>第一道(施工規劃階段§3)納入施工計畫；第二道(作業前階段§6)勞工作業前再次評估確認設施。</li>
+                                        <li><strong>臺灣職安卡(§11-2)：</strong>進場前強制接受營造作業安全訓練(116.7.1施行)。具相當訓練者(主管/管理員)免除。</li>
+                                        <li><strong>自營作業者：</strong>明訂自營作業者獨立作業或交付承攬時「適用」(非準用)一般雇主義務。</li>
+                                    </ul>
+                                </div>
+                                <div class="border-t border-slate-200 pt-3">
+                                    <h4 class="font-bold text-teal-700 mb-1">工程安全設計及整體工程統合管理辦法</h4>
+                                    <p class="text-sm">解決業主置身事外及平行施工三不管地帶問題。</p>
+                                    <ul class="list-disc pl-5 space-y-1 text-sm mt-2">
+                                        <li><strong>一定規模(巨額)門檻：</strong>造價/契約金額達2億以上；或新建建築高度>=80m、深>=18m且面積>=500m²。</li>
+                                        <li><strong>業主責任：</strong>規劃設計階段須編製圖說/費用/安全分析報告。施工階段須指派人員或委託專業機構(工安技師+土木技師等)監督查證。</li>
+                                        <li><strong>主施工者任務(§15-18)：</strong>業主指定主施工者。任務：1.獲業主授權編經費 2.評估介面風險 3.執行統合管理(進場管制、巡視、應變)。</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- 設施規則 -->
+                    <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                        <div class="absolute right-4 top-4 z-10">
+                            <input type="checkbox" id="chk-mod1-4" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                        </div>
+                        <details class="w-full">
+                            <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                職業安全衛生設施規則 (重點更新)
+                                <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-3">
+                                <ul class="list-disc pl-5 space-y-2">
+                                    <li><strong>高風險作業通報(§21-3)：</strong>作業前辨識實施評估，採取適當防護留存紀錄，作業前或變更時通報勞動檢查機構。(116.1.1實施)</li>
+                                    <li><strong>機械檢修危害防止(§57)：</strong>事前訂定危害防止計畫。包含：辨識評估控制、作業方法與管制、作業許可程序、安全檢點方法。(116.1.1實施)</li>
+                                    <li><strong>禁止堆高機載人(§116)：</strong>嚴禁勞工搭載於貨叉、托板及乘坐席以外部分，即使停止行駛也禁止！替代方案應使用高空工作車。(116.1.1實施)</li>
+                                    <li><strong>四大高危化學品風險評估(§185-1~4)：</strong>
+                                        <ul class="list-circle pl-5 mt-1 text-sm">
+                                            <li>四氫化矽(矽甲烷)：氣密構造/洩漏警報/室外儲存/氣瓶櫃。</li>
+                                            <li>硝酸銨：通風/不可燃防滲材料隔離。</li>
+                                            <li>有機過氧化物：溫濕控制/溫度警報/去靜電裝置。</li>
+                                            <li>熱媒油鍋爐：防止管線洩漏/壓力異常監控。</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>密閉空間防範：</strong>進入二氧化碳滅火劑場所需通風及CO2/O2監測。冷凍冷藏設備需設「內部開啟裝置」或警報。</li>
+                                    <li><strong>外送專法補足(§325-1)：</strong>事前防護告知(反光、高低氣溫防護)。平台責任：合理派單機制(綜合評估交通/天候/件數等，避免逼迫超速)。</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- 模組1 測驗區 -->
+                <div class="mt-10 bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
+                    <h3 class="text-lg font-bold text-indigo-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-question"></i> 職安法修訂 自我測驗</h3>
+                    
+                    <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-4">
+                        <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q1.</span> 依據新制規定，職災統計的強制報備門檻下修至多少人？</h4>
+                        <div class="space-y-2 text-sm">
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q1_1" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 50人</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q1_1" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 30人</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q1_1" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 15人</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q1_1" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 100人</span></label>
+                        </div>
+                        <button onclick="checkQuiz(this, 'B', '新制下修統計報備門檻至30人以上，以精準掌握中小企業職災，且全面改為雲端化線上登錄。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                        <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                    </div>
+
+                    <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q2.</span> 關於承攬與整體工程統合管理，一定規模(巨額)工程的業主，須於哪一個階段實施風險評估並編列安衛費用？</h4>
+                        <div class="space-y-2 text-sm">
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q1_2" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 施工階段</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q1_2" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 規劃設計階段 (發包階段)</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q1_2" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 驗收階段</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q1_2" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 維護保養階段</span></label>
+                        </div>
+                        <button onclick="checkQuiz(this, 'B', '落實「源頭防災」，業主應於規劃設計(發包)階段即編製圖說、費用及安全分析報告(§15-1)。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                        <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Module 2: 職業安全衛生概論 -->
+            <div id="mod2" class="module-content max-w-5xl mx-auto pb-12">
+                
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-5 mb-8">
+                    <h3 class="font-bold text-indigo-800 text-lg mb-2">災害發生之骨牌理論與因果模式</h3>
+                    <div class="flex flex-col md:flex-row gap-4 items-center justify-center py-4">
+                        <div class="bg-white p-3 rounded shadow text-center flex-1 border-t-4 border-red-500">
+                            <div class="text-xs text-slate-500">基本原因</div>
+                            <div class="font-bold text-sm">管理缺陷/政策<br>人的態度/環境設計</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                        <div class="bg-white p-3 rounded shadow text-center flex-1 border-t-4 border-orange-500">
+                            <div class="text-xs text-slate-500">間接原因</div>
+                            <div class="font-bold text-sm">不安全行為<br>不安全狀態</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                        <div class="bg-white p-3 rounded shadow text-center flex-1 border-t-4 border-yellow-500">
+                            <div class="text-xs text-slate-500">直接原因</div>
+                            <div class="font-bold text-sm">能量源(電/熱/機械)<br>危害物接觸</div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                        <div class="bg-white p-3 rounded shadow text-center flex-1 border-t-4 border-slate-800 text-white bg-slate-800">
+                            <div class="font-bold">事故發生</div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 mt-2 text-center">要澈底防止災害發生，必須追溯並解決<strong>基本原因(管理責任)</strong>。</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                            <div class="absolute right-4 top-4 z-10">
+                                <input type="checkbox" id="chk-mod2-1" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                            </div>
+                            <details class="w-full" open>
+                                <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                    感電與墜落危害預防
+                                    <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-4">
+                                    <div>
+                                        <h4 class="font-bold text-amber-600 mb-1 border-l-4 border-amber-500 pl-2">感電預防 (電擊)</h4>
+                                        <p class="text-sm mb-2">人體受電流通過產生熱，使組織壞死、心室顫動致死。預防重點在增加人體電阻與減少感電電流。</p>
+                                        <ul class="list-disc pl-5 text-sm space-y-1">
+                                            <li><strong>設備接地(§239-1)：</strong>三相四線低壓(100歐姆以下)、高壓(第一種250歐姆)、非接地低壓(第三種依電壓100-500歐姆)。</li>
+                                            <li><strong>護圍絕緣(§241)：</strong>對有接觸之虞的帶電部分設護圍絕緣(配電室隔離除外)。</li>
+                                            <li><strong>漏電斷路器(§243)：</strong>於潮濕場所、金屬鋼架導電良好處、臨時用電設備，必須裝置高敏感度高速型漏電斷路器。</li>
+                                            <li><strong>交流電焊機(§250)：</strong>在良導體內或狹小空間作業，必須裝設「自動電擊防止裝置」。</li>
+                                        </ul>
+                                    </div>
+                                    <div class="border-t border-slate-200 pt-3">
+                                        <h4 class="font-bold text-red-600 mb-1 border-l-4 border-red-500 pl-2">墜落/滾落預防</h4>
+                                        <ul class="list-disc pl-5 text-sm space-y-1">
+                                            <li><strong>2公尺以上高處：</strong>邊緣開口應設圍欄、握把、覆蓋(§224)。無法設置時需用安全帶。</li>
+                                            <li><strong>工作台設置：</strong>2公尺以上作業應架設施工架工作台，困難時張掛安全網、使用安全帶並設安全母索(§225)。</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                            <div class="absolute right-4 top-4 z-10">
+                                <input type="checkbox" id="chk-mod2-2" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                            </div>
+                            <details class="w-full" open>
+                                <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                    機械與飛落危害預防
+                                    <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-4">
+                                    <div>
+                                        <h4 class="font-bold text-blue-600 mb-1 border-l-4 border-blue-500 pl-2">被夾/被捲預防</h4>
+                                        <ul class="list-disc pl-5 text-sm space-y-1">
+                                            <li><strong>護罩護圍(§43)：</strong>旋轉刃具、齒輪、皮帶輪、傳動軸必須設置。圓盤鋸需設鋸齒接觸預防及反撥預防裝置。</li>
+                                            <li><strong>嚴禁戴手套(§56)：</strong>鑽孔機、截角機等旋轉刃具作業明確禁止使用手套。</li>
+                                            <li><strong>緊急制動(§45, 48)：</strong>適當位置設紅色明顯標誌之緊急制動，且不可多機共用動力遮斷。</li>
+                                            <li><strong>LOTO 上鎖標示(§57)：</strong>機械掃除、上油、修理必須停機、釋放殘壓、上鎖標示，防誤啟動。</li>
+                                        </ul>
+                                    </div>
+                                    <div class="border-t border-slate-200 pt-3">
+                                        <h4 class="font-bold text-green-600 mb-1 border-l-4 border-green-500 pl-2">物體飛落預防</h4>
+                                        <ul class="list-disc pl-5 text-sm space-y-1">
+                                            <li><strong>起重吊掛(§92, 100)：</strong>禁止吊掛物通過人員上方。吊鉤若有龜裂、磨刮傷、切鑿傷、嚴重銹蝕禁用。</li>
+                                            <li><strong>鋼索報廢標準：</strong>一撚間斷線達10%、直徑減少7%、扭結、顯著變形腐蝕。</li>
+                                            <li><strong>3公尺以上投下物(§237)：</strong>應設滑槽、承受設備並派人監視。</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 模組2 測驗區 -->
+                <div class="mt-10 bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
+                    <h3 class="text-lg font-bold text-indigo-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-question"></i> 職安衛生概論 自我測驗</h3>
+                    
+                    <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-4">
+                        <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q1.</span> 依據骨牌理論，若要澈底防止災害發生，必須追溯並解決哪一個階段的原因？</h4>
+                        <div class="space-y-2 text-sm">
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q2_1" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 直接原因 (如接觸能量源)</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q2_1" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 間接原因 (不安全行為/狀態)</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q2_1" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 基本原因 (管理缺陷/政策)</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q2_1" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 事故本身</span></label>
+                        </div>
+                        <button onclick="checkQuiz(this, 'C', '基本原因通常是管理責任、政策或環境設計缺陷，是整串骨牌的第一張，從源頭解決才能澈底防災。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                        <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                    </div>
+
+                    <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q2.</span> 於潮濕場所或導電良好之金屬板上使用移動式電動機具時，依法必須裝設何種安全裝置？</h4>
+                        <div class="space-y-2 text-sm">
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q2_2" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 自動電擊防止裝置</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q2_2" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 高敏感度高速型漏電斷路器</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q2_2" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 無熔絲開關</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q2_2" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 絕緣墊</span></label>
+                        </div>
+                        <button onclick="checkQuiz(this, 'B', '設施規則§243規定，於潮濕、金屬鋼架導電良好處，必須裝置高敏感度高速型漏電斷路器以預防感電。自動電擊防止裝置是用於交流電焊機。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                        <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Module 3: 人因工程檢核 -->
+            <div id="mod3" class="module-content max-w-5xl mx-auto pb-12">
+                
+                <p class="text-slate-600 mb-6 bg-blue-50 p-4 rounded-lg border border-blue-100">導致職業性肌肉骨骼傷病(WMSD)的危害因子包含：手部屈伸型態、動作角度速度、施力大小頻率、環境溫度。檢核表是最有效快速的評估工具。</p>
+
+                <div class="space-y-4">
+                    <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                        <div class="absolute right-4 top-4 z-10">
+                            <input type="checkbox" id="chk-mod3-1" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                        </div>
+                        <details class="w-full" open>
+                            <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                關鍵指標法 (KIM)
+                                <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-3">
+                                <p class="text-sm mb-2">歐盟廣泛使用的篩選工具，評估人工物料搬運。涵蓋抬舉(LHC)、推拉(PP)、手工(MHO)。</p>
+                                <div class="bg-slate-800 text-white p-3 rounded font-mono text-center mb-4 text-lg">
+                                    風險值 = ( 荷重 + 姿勢 + 工作狀況 ) × 時間評級
+                                </div>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                                    <div class="bg-green-100 text-green-800 p-3 rounded text-center border border-green-200">
+                                        <strong>等級 1</strong><br><span class="text-xs">&lt; 10</span><br>低負荷，不需改善
+                                    </div>
+                                    <div class="bg-yellow-100 text-yellow-800 p-3 rounded text-center border border-yellow-200">
+                                        <strong>等級 2</strong><br><span class="text-xs">10 ~ &lt;25</span><br>中等，老弱需再設計
+                                    </div>
+                                    <div class="bg-orange-100 text-orange-800 p-3 rounded text-center border border-orange-200 border-2 shadow-sm">
+                                        <strong>等級 3</strong><br><span class="text-xs">25 ~ &lt;50</span><br>中高，建議進行改善
+                                    </div>
+                                    <div class="bg-red-100 text-red-800 p-3 rounded text-center border border-red-200 border-2 shadow-sm">
+                                        <strong>等級 4</strong><br><span class="text-xs">&ge; 50</span><br>高負荷，必須改善
+                                    </div>
+                                </div>
+                                <p class="text-sm mt-3"><em>註：KIM-MHO (手工) 限制：手指施力不超過50N，限前臂/手部小肌群，適合靜態坐立姿高精細動作。</em></p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                            <div class="absolute right-4 top-4 z-10">
+                                <input type="checkbox" id="chk-mod3-2" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                            </div>
+                            <details class="w-full">
+                                <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                    RULA (快速上肢評估)
+                                    <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-2 text-sm">
+                                    <p>適合上半身肢體姿勢不良、活動頻繁的持續工作。</p>
+                                    <ul class="list-disc pl-5">
+                                        <li><strong>A群：</strong>上臂、前臂、手腕 (評估彎曲、偏轉、旋轉角度)。</li>
+                                        <li><strong>B群：</strong>頸部、軀幹、腿部支撐。</li>
+                                    </ul>
+                                    <p class="font-bold mt-2">行動水準 (Action Level):</p>
+                                    <ul class="list-none space-y-1">
+                                        <li><span class="inline-block w-8 font-mono">1-2</span> 可接受 (AL1)</li>
+                                        <li><span class="inline-block w-8 font-mono">3-4</span> 需進一步調查 (AL2)</li>
+                                        <li><span class="inline-block w-8 font-mono">5-6</span> 近日內需改善 (AL3)</li>
+                                        <li><span class="inline-block w-8 font-mono text-red-600 font-bold">7</span> 必須立即改善 (AL4)</li>
+                                    </ul>
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                            <div class="absolute right-4 top-4 z-10">
+                                <input type="checkbox" id="chk-mod3-3" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                            </div>
+                            <details class="w-full">
+                                <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                    REBA (快速全身評估) & OWAS
+                                    <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-3 text-sm">
+                                    <div>
+                                        <h4 class="font-bold text-indigo-700">REBA (全身)</h4>
+                                        <p>適用勞工上下肢頻繁或不可預期姿勢。A群(軀幹頸腿) B群(上下臂手腕)。加上負重與耦合分數。總分1-15。</p>
+                                        <p>等級0(1分可忽視) -> 等級4(11-15分立即改善)。</p>
+                                    </div>
+                                    <hr class="border-slate-100">
+                                    <div>
+                                        <h4 class="font-bold text-teal-700">OWAS (姿勢分析系統)</h4>
+                                        <p>評估四大核心：背部(4種狀態)、上肢(3種狀態)、下肢(7種狀態)、負重(<10k, 10-20k, >20k)。</p>
+                                        <p>等級AC1(正常) -> 等級AC4(嚴重不良，立即改善)。</p>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 模組3 測驗區 -->
+                <div class="mt-10 bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
+                    <h3 class="text-lg font-bold text-indigo-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-question"></i> 人因工程檢核 自我測驗</h3>
+                    
+                    <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-4">
+                        <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q1.</span> 在使用 RULA (快速上肢評估) 工具時，若評估總分為 7 分，代表的行動水準 (Action Level) 與處理方案為何？</h4>
+                        <div class="space-y-2 text-sm">
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q3_1" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) AL1：可接受，不需處理</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q3_1" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) AL2：需進一步調查</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q3_1" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) AL3：近日內需進行改善</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q3_1" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) AL4：必須立即進行調查及改善</span></label>
+                        </div>
+                        <button onclick="checkQuiz(this, 'D', 'RULA分數7分屬於最高風險的 AL4 等級，代表此不良姿勢具有高度危害，必須「立即」進行調查與改善。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                        <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                    </div>
+
+                    <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q2.</span> KIM (關鍵指標法) 評估手工物料作業 (MHO) 時，有其適用限制。下列何者「非」其使用限制？</h4>
+                        <div class="space-y-2 text-sm">
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q3_2" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 手/手指最大施力不超過 50N</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q3_2" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 適用於全身大肌群的大幅度動態搬運</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q3_2" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 施力部位僅限於前臂和手部的小肌群</span></label>
+                            <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q3_2" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 適用於高度要求精細動作的靜態工作</span></label>
+                        </div>
+                        <button onclick="checkQuiz(this, 'B', 'KIM-MHO 僅適用於手部、前臂等小肌群的靜態/精細動作(如手指施力<50N)，不包含上肢/肩膀大施力或全身大幅度搬運。全身搬運應使用 KIM-LHC 或 REBA。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                        <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Module 4: 選工配工與復工 -->
+            <div id="mod4" class="module-content max-w-5xl mx-auto pb-12">
+                
+                <div class="flex gap-4 mb-6">
+                    <div class="flex-1 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-indigo-700 flex items-center gap-2"><i class="fa-solid fa-user-plus"></i> 體格檢查 (選工)</h4>
+                        <p class="text-sm mt-2">僱用時實施。目的：識別工作適性，是否不適合該疾病作業。費用雇主不一定要負擔。結果不能適應者，不得僱用從事該工作(§21)。</p>
+                    </div>
+                    <div class="flex-1 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="font-bold text-teal-700 flex items-center gap-2"><i class="fa-solid fa-user-check"></i> 健康檢查 (配工)</h4>
+                        <p class="text-sm mt-2">在職時實施。目的：發現異常提供指導配工。費用雇主負擔。特殊健檢需提供暴露經歷。不能適應者應變更場所/更換工作/縮短工時(§21)。</p>
+                    </div>
+                </div>
+
+                <div class="group border border-red-200 rounded-xl bg-red-50 shadow-sm overflow-hidden relative mb-6">
+                    <div class="px-5 py-4 border-b border-red-100 font-bold text-lg text-red-800">
+                        <i class="fa-solid fa-triangle-exclamation mr-2"></i> 特殊健檢管理分級 (保規§22) <span class="text-sm font-normal text-red-600 bg-red-100 px-2 py-0.5 rounded ml-2">必考</span>
+                    </div>
+                    <div class="p-5 text-sm text-slate-800 space-y-4 bg-white">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div class="border border-slate-200 p-3 rounded-lg">
+                                <div class="font-black text-lg text-slate-800 mb-1">第一級</div>
+                                <div class="text-green-600 font-bold mb-2">正常 / 無異常</div>
+                                <p class="text-slate-600 text-xs">全部正常或部分異常但職醫判定無異常。</p>
+                            </div>
+                            <div class="border border-slate-200 p-3 rounded-lg shadow-sm">
+                                <div class="font-black text-lg text-slate-800 mb-1">第二級</div>
+                                <div class="text-amber-600 font-bold mb-2">異常，與工作無關</div>
+                                <p class="text-slate-600 text-xs mb-2">職醫註明不適宜作業及注意事項。</p>
+                                <p class="text-xs font-bold bg-amber-50 text-amber-800 p-1 rounded">雇主：提供勞工個人健康指導</p>
+                            </div>
+                            <div class="border border-slate-200 p-3 rounded-lg shadow-md border-indigo-300">
+                                <div class="font-black text-lg text-slate-800 mb-1">第三級</div>
+                                <div class="text-indigo-600 font-bold mb-2">異常，無法確定相關性</div>
+                                <p class="text-slate-600 text-xs mb-2">職醫註明臨床診斷。</p>
+                                <p class="text-xs font-bold bg-indigo-50 text-indigo-800 p-1 rounded">雇主：請職醫健康追蹤，必要時現場評估重新分級並通報。</p>
+                            </div>
+                            <div class="border border-slate-200 p-3 rounded-lg shadow-md border-red-300">
+                                <div class="font-black text-lg text-slate-800 mb-1">第四級</div>
+                                <div class="text-red-600 font-bold mb-2">異常，且與工作有關</div>
+                                <p class="text-slate-600 text-xs mb-2">職醫註明臨床診斷。</p>
+                                <p class="text-xs font-bold bg-red-50 text-red-800 p-1 rounded">雇主：若現場有暴露，採危害控制及管理措施。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                    <div class="absolute right-4 top-4 z-10">
+                        <input type="checkbox" id="chk-mod4-2" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                    </div>
+                    <details class="w-full">
+                        <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                            常見異常配工考量
+                            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                        </summary>
+                        <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-3 text-sm">
+                            <table class="w-full border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-left">
+                                        <th class="p-2 border border-slate-200">異常項目</th>
+                                        <th class="p-2 border border-slate-200">配工限制與考量</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="p-2 border border-slate-200 font-bold text-slate-800">肥胖 (BMI ≥ 30)</td>
+                                        <td class="p-2 border border-slate-200">限制高度體能工作，行動力受限。防護具尺寸問題。可能影響專注力(睡眠呼吸中止)。</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2 border border-slate-200 font-bold text-slate-800">高血壓 (≥ 140/90)</td>
+                                        <td class="p-2 border border-slate-200">高血壓危象立即就醫禁延長工時。主要考量心臟功能負荷。不適合異常氣壓/高架/低溫。</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2 border border-slate-200 font-bold text-slate-800">空腹血糖 (≥ 126)</td>
+                                        <td class="p-2 border border-slate-200">若打胰島素有低血糖風險：限制駕駛、機具、高架、消防。</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2 border border-slate-200 font-bold text-slate-800">肝功能 (GPT ≥ 2倍)</td>
+                                        <td class="p-2 border border-slate-200">具傳染力之B/C肝，禁止從事醫療保健之易暴露程序(EP)作業。</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2 border border-slate-200 font-bold text-slate-800">癲癇</td>
+                                        <td class="p-2 border border-slate-200">發作恐危及生命。不可從事高壓力、夜班、高架、電氣、危險機具、化學池旁。兩年未發作且醫師同意除外。</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-2 border border-slate-200 font-bold text-slate-800">缺血性心臟病</td>
+                                        <td class="p-2 border border-slate-200">風險：駕駛運輸工具、深海潛水、鷹架、海上鑽探(不方便就醫)。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- 模組4 測驗區 -->
+            <div class="mt-10 bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
+                <h3 class="text-lg font-bold text-indigo-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-question"></i> 選工配工與復工 自我測驗</h3>
+                
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-4">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q1.</span> 勞工在職期間實施的特殊健康檢查，若職醫綜合判定結果為「異常，且與工作有關」，此屬於第幾級管理？後續處置為何？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q4_1" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 第二級管理；僅提供勞工個人健康指導。</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q4_1" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 第三級管理；請職醫實施健康追蹤檢查，評估相關性。</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q4_1" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 第四級管理；若現場有暴露，雇主應採取危害控制及管理措施。</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q4_1" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 第四級管理；雇主應立即予以解僱。</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'C', '異常且「與工作有關」為第四級管理。若工作現場仍有危害因子暴露，雇主必須進行工程改善或行政危害控制，不得直接解僱。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q2.</span> 針對「體格檢查(選工)」與「健康檢查(配工)」的敘述，下列何者正確？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q4_2" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 兩者皆為勞工在職期間定期實施。</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q4_2" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 體格檢查費用雇主「一定」要全額負擔。</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q4_2" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 體格檢查於僱用時實施，目的為識別工作適性；若無法適應，雇主不得僱用其從事該工作。</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q4_2" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 健康檢查若發現不能適應原有工作，雇主無須調動職務，勞工應自行離職。</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'C', '體格檢查是「僱用前/時」實施以識別適性，法規並未強制要求雇主全額負擔費用；健康檢查是「在職時」實施，發現不適應應給予配工或縮短工時。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+            </div>
+
+            <!-- Module 5: 傷病預防策略 -->
+            <div id="mod5" class="module-content max-w-5xl mx-auto pb-12">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="border border-indigo-200 bg-indigo-50 rounded-xl p-5 shadow-sm">
+                        <h4 class="font-bold text-indigo-800 text-lg mb-4 text-center">三段五級預防 (必考)</h4>
+                        <div class="space-y-2">
+                            <div class="bg-white p-2 rounded shadow-sm flex items-center">
+                                <span class="bg-indigo-600 text-white text-xs font-bold px-2 py-1 rounded mr-3">第一段</span>
+                                <div class="text-sm"><b>級1: 促進健康</b> (訓練/配工)<br><b>級2: 特殊保護</b> (工程控制/防護具)</div>
+                            </div>
+                            <div class="bg-white p-2 rounded shadow-sm flex items-center">
+                                <span class="bg-indigo-500 text-white text-xs font-bold px-2 py-1 rounded mr-3">第二段</span>
+                                <div class="text-sm"><b>級3: 早期診斷治療</b> (定期健檢/分級管理)</div>
+                            </div>
+                            <div class="bg-white p-2 rounded shadow-sm flex items-center">
+                                <span class="bg-indigo-400 text-white text-xs font-bold px-2 py-1 rounded mr-3">第三段</span>
+                                <div class="text-sm"><b>級4: 限制殘障</b> (傷病補償)<br><b>級5: 復健</b> (復工職能評估/職務再設計)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border border-teal-200 bg-teal-50 rounded-xl p-5 shadow-sm">
+                        <h4 class="font-bold text-teal-800 text-lg mb-4 text-center">防護策略優先順序 (金字塔)</h4>
+                        <div class="flex flex-col gap-1">
+                            <div class="bg-teal-700 text-white p-2 text-center rounded-t-lg font-bold">1. 取代 / 消除 (最佳)</div>
+                            <div class="bg-teal-600 text-white p-2 text-center text-sm">2. 工程控制 (密閉 > 局部排氣 > 整體換氣)</div>
+                            <div class="bg-teal-500 text-white p-2 text-center text-sm">3. 行政管理 (工時/排班/教育訓練)</div>
+                            <div class="bg-teal-400 text-white p-2 text-center rounded-b-lg text-sm">4. 個人防護具 PPE (最後手段)</div>
+                        </div>
+                        <p class="text-xs text-teal-800 mt-3 text-center">從源頭解決最有效，個人防護具因依從性低且僅提供部分保護，列為最後防線。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模組5 測驗區 -->
+            <div class="mt-10 bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
+                <h3 class="text-lg font-bold text-indigo-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-question"></i> 傷病預防策略 自我測驗</h3>
+                
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-4">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q1.</span> 依據「三段五級預防」概念，定期實施勞工健康檢查、進行特殊健檢分級管理，以達到「早期診斷與治療」目的，是屬於哪一個預防階段？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q5_1" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 第一段 (促進健康)</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q5_1" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 第一段 (特殊保護)</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q5_1" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 第二段 (早期診斷治療)</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q5_1" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 第三段 (復健與限制殘障)</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'C', '定期健檢(次段預防)目的是在疾病尚未惡化前及早發現、及早治療，屬於第二段預防。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q2.</span> 在職場防護策略優先順序(危害控制金字塔)中，最優先考量且最有效的策略為何？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q5_2" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 提供勞工個人防護具(PPE)</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q5_2" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 行政管理 (如排班控制暴露時間)</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q5_2" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 工程控制 (如設置局部排氣裝置)</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q5_2" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 消除 / 替代 (從源頭移除危害物)</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'D', '危害控制優先順序為：消除/替代 > 工程控制 > 行政管理 > 個人防護具(最後防線)。從源頭移除危害始終是最佳解。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+            </div>
+
+            <!-- Module 6: 職業傷病個論 -->
+            <div id="mod6" class="module-content max-w-5xl mx-auto pb-12">
+                
+                <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative mb-6">
+                    <div class="px-5 py-4 border-b border-slate-100 font-bold text-lg text-slate-800 bg-slate-50">
+                        職業病認定五大原則
+                    </div>
+                    <div class="p-5 text-sm text-slate-700">
+                        <ol class="list-decimal pl-5 space-y-1 font-medium">
+                            <li>疾病的證據 (醫學確診)。</li>
+                            <li>危害暴露的證據 (存在工作相關致病因子)。</li>
+                            <li>符合時序性 (暴露在先，得病在後，考慮最短/最長潛伏期)。</li>
+                            <li>符合人類流行病學已知的證據。</li>
+                            <li>排除其他可能致病的因素 (排除個人非職業因素)。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                        <div class="absolute right-4 top-4 z-10">
+                            <input type="checkbox" id="chk-mod6-1" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                        </div>
+                        <details class="w-full" open>
+                            <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                異常工作負荷促發心腦血管疾病 (過勞)
+                                <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-3 text-sm">
+                                <p class="text-red-600 font-bold bg-red-50 p-2 rounded">認定門檻 (長時間工作)：</p>
+                                <ul class="list-disc pl-5 space-y-2">
+                                    <li><strong>極強相關性 (短期)：</strong>發病前1個月加班時數超過 <span class="font-bold text-red-600 text-lg">100小時</span>。</li>
+                                    <li><strong>極強相關性 (長期)：</strong>發病前2至6個月內，任一期間之月平均加班時數超過 <span class="font-bold text-red-600 text-lg">80小時</span>。</li>
+                                    <li>若1至6個月內加班皆小於45小時，則相關性薄弱。超過45小時則隨時數增加增強。</li>
+                                    <li><em>註：加班時數係指每月176小時(每週40hx4.4周)以外之時數。</em></li>
+                                </ul>
+                                <p class="mt-3">其他異常負荷：異常事件(極度驚嚇/環境遽變)、短期工作過重(發病前一日或一週內特長工作)、不規律、夜班、出差、異常溫度噪音。</p>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                        <div class="absolute right-4 top-4 z-10">
+                            <input type="checkbox" id="chk-mod6-2" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                        </div>
+                        <details class="w-full">
+                            <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                常見特定職業病
+                                <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-4 text-sm">
+                                <div>
+                                    <h4 class="font-bold text-indigo-700">旋轉肌袖症候群 (人因)</h4>
+                                    <p>暴露證據：高度重複或持續肩部不良姿勢(抬舉過肩) <strong>每日4小時以上</strong>。肌腱炎最短暴露期3個月；撕裂/斷裂最短暴露期1年。</p>
+                                </div>
+                                <hr class="border-slate-100">
+                                <div>
+                                    <h4 class="font-bold text-teal-700">異常氣壓作業 (減壓症/潛水夫病)</h4>
+                                    <p>高壓環境吸入空氣使氮氣溶於血液，減壓過快致氮氣成氣泡阻塞血管。需依減壓程序實施。每年需特殊健檢。</p>
+                                </div>
+                                <hr class="border-slate-100">
+                                <div>
+                                    <h4 class="font-bold text-red-700">職業性癌症</h4>
+                                    <ul class="list-disc pl-5">
+                                        <li>木粉：鼻腔癌、鼻竇癌 (最短暴露10年，高濃度>5mg/m3可下修至5年)。</li>
+                                        <li>甲醛：鼻咽癌。</li>
+                                        <li>石綿：肺癌、間皮細胞瘤。</li>
+                                        <li>游離二氧化矽(矽肺症)：肺癌。</li>
+                                        <li>六價鉻：肺癌。</li>
+                                    </ul>
+                                </div>
+                                <hr class="border-slate-100">
+                                <div>
+                                    <h4 class="font-bold text-amber-700">聽力損失 (噪音)</h4>
+                                    <p>3000-6000Hz最嚴重，聽力圖出現4K/6K凹陷。感音神經性，對稱性(左右耳差10分貝內)。</p>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模組6 測驗區 -->
+            <div class="mt-10 bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
+                <h3 class="text-lg font-bold text-indigo-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-question"></i> 職業傷病個論 自我測驗</h3>
+                
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-4">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q1.</span> 依據「異常工作負荷促發心腦血管疾病(過勞)」認定標準，若勞工於發病前2至6個月內，任一期間之月平均加班時數超過多少小時，即可認定為「極強相關性」？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q6_1" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 45小時</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q6_1" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 60小時</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q6_1" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 80小時</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q6_1" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 100小時</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'C', '長期過勞的「極強相關性」標準：發病前2~6個月內，任一期間月平均加班超過80小時。短期過勞(發病前1個月)門檻則為100小時。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q2.</span> 職業病認定需符合五大原則，下列哪一項「不屬於」這五大原則？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q6_2" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 必須具有身體外部可見之明顯外傷</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q6_2" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 疾病的證據 (醫學確診)</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q6_2" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 危害暴露的證據</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q6_2" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 排除其他可能致病的非職業因素</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'A', '職業病多為慢性病變(如聽力受損、肺病、手腕隧道症候群等)，不一定有外部可見之明顯外傷。外傷通常屬「職業傷害」範疇。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+            </div>
+
+            <!-- Module 7: 傷病補償法規 -->
+            <div id="mod7" class="module-content max-w-5xl mx-auto pb-12">
+                
+                <h3 class="text-xl font-bold text-slate-800 mb-4 pb-2 border-b border-slate-200">雙法比較：勞基法 vs 災保法</h3>
+                <p class="text-sm text-slate-600 mb-4">災保法(勞工職業災害保險及保護法)於111/5/1施行。兩者補償得抵充。</p>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm mb-6">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-800 font-bold uppercase text-xs">
+                            <tr>
+                                <th class="p-3 border-b border-slate-200">項目</th>
+                                <th class="p-3 border-b border-slate-200 border-r w-1/3">勞動基準法 (§59)</th>
+                                <th class="p-3 border-b border-slate-200 w-1/2">勞工職業災害保險及保護法 (新法)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white">
+                            <tr>
+                                <td class="p-3 border-b border-slate-200 font-bold bg-slate-50">醫療</td>
+                                <td class="p-3 border-b border-slate-200 border-r">補償必需之醫療費用。</td>
+                                <td class="p-3 border-b border-slate-200">免繳健保部分負擔。住院膳食費30日內減半。新增：健保給付之<span class="text-red-600 font-bold">自付差額特殊材料</span>退費。</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border-b border-slate-200 font-bold bg-slate-50">傷病/工資</td>
+                                <td class="p-3 border-b border-slate-200 border-r">
+                                    按<span class="text-indigo-600 font-bold">原領工資</span>補償。<br>
+                                    屆滿2年未癒喪失能力，給付<span class="text-red-600 font-bold">40個月</span>平均工資免除此責任(買斷)。<br>
+                                    <em class="text-xs text-slate-500">公傷病假無期限(至復原)。</em>
+                                </td>
+                                <td class="p-3 border-b border-slate-200">
+                                    不能工作第4日起給付。<br>
+                                    <span class="text-indigo-600 font-bold">前2個月發給 100%</span> (投保薪資)。<br>
+                                    <span class="text-indigo-600 font-bold">第3個月起至2年發給 70%</span>。
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border-b border-slate-200 font-bold bg-slate-50">失能</td>
+                                <td class="p-3 border-b border-slate-200 border-r">依平均工資及殘廢程度一次給予。</td>
+                                <td class="p-3 border-b border-slate-200">
+                                    <strong>年金：</strong>完全失能(70%)、嚴重失能(50%)、部分失能(20%)。<br>
+                                    <strong>一次金：</strong>未達終身無工作能力者，45日至1800日。
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border-b border-slate-200 font-bold bg-slate-50">死亡</td>
+                                <td class="p-3 border-b border-slate-200 border-r">
+                                    喪葬費：<span class="font-bold">5個月</span>平均工資。<br>
+                                    死亡補償：<span class="font-bold">40個月</span>平均工資。
+                                </td>
+                                <td class="p-3 border-b border-slate-200">
+                                    有遺屬符年金：喪葬(5月) + 遺屬年金(50%)。<br>
+                                    無遺屬/不符：喪葬(10月) 或 喪葬(5月)+遺屬一次金(40個月)。
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold bg-slate-50">其他特色</td>
+                                <td class="p-3 border-r text-slate-500 text-xs">權利不因離職影響。</td>
+                                <td class="p-3 text-sm">
+                                    <ul class="list-disc pl-4 text-xs space-y-1">
+                                        <li>到職日即生效(雇主未加保仍可請領，追償雇主並罰2-10萬)。</li>
+                                        <li><span class="text-red-600 font-bold">退保後職業病補助：</span>退保後確診潛伏期長職業病，可申請醫療、失能(45-1800日)、死亡津貼(45月)。</li>
+                                        <li>失蹤給付：航空航海坑內作業(70%)。</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 模組7 測驗區 -->
+            <div class="mt-10 bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
+                <h3 class="text-lg font-bold text-indigo-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-question"></i> 傷病補償法規 自我測驗</h3>
+                
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-4">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q1.</span> 依據新施行的「災保法」，勞工因職災不能工作，從第4日起請領的傷病給付，前2個月的給付標準為投保薪資的多少？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q7_1" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 50%</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q7_1" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 70%</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q7_1" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 80%</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q7_1" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 100%</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'D', '新法(災保法)規定，不能工作第4日起，前2個月發給投保薪資的100%，第3個月起至2年發給70%。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q2.</span> 勞動基準法第59條對於職業災害死亡補償的規定，雇主除了應給與5個月平均工資的喪葬費外，還須給與遺屬多少個月平均工資的死亡補償？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q7_2" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 20個月</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q7_2" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 30個月</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q7_2" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 40個月</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q7_2" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 45個月</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'C', '勞基法第59條規定：喪葬費5個月平均工資，加上死亡補償40個月平均工資。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+            </div>
+
+            <!-- Module 8: 勞工健康相關法規 -->
+            <div id="mod8" class="module-content max-w-5xl mx-auto pb-12">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                        <div class="absolute right-4 top-4 z-10">
+                            <input type="checkbox" id="chk-mod8-1" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                        </div>
+                        <details class="w-full" open>
+                            <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                醫護人員配置與健檢頻率
+                                <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-3 text-sm">
+                                <h4 class="font-bold text-indigo-700 border-b pb-1">配置門檻 (保規§3,4)</h4>
+                                <ul class="list-disc pl-5 mb-4">
+                                    <li><strong>>= 300人</strong> 或 <strong>特危 >= 50人</strong>：應<span class="text-red-600 font-bold">僱用或特約</span>職醫/護理人員。</li>
+                                    <li><strong>50 - 299人</strong> (無特危50人以上)：應<span class="text-blue-600 font-bold">特約</span>醫護人員臨場服務。(第一類100-199人，護理4次/月，醫師1次/3月等依表)。</li>
+                                    <li>分散性質(第2,3類無特危)：得採健康管理方案(視訊/遠端)，>=3000人須另僱護理。</li>
+                                </ul>
+                                
+                                <h4 class="font-bold text-teal-700 border-b pb-1">一般健檢頻率 (保規§17) [2026.07新制]</h4>
+                                <ul class="list-disc pl-5">
+                                    <li>未滿40歲：每 <strong class="text-lg text-teal-600">3</strong> 年一次。</li>
+                                    <li>40歲以上未滿60歲：每 <strong class="text-lg text-teal-600">2</strong> 年一次。</li>
+                                    <li>滿60歲以上：每 <strong class="text-lg text-teal-600">1</strong> 年一次。</li>
+                                </ul>
+                                <p class="text-xs text-slate-500 bg-slate-100 p-2 rounded mt-2">新制下修老年門檻(原65改60)，提高中年頻率。</p>
+
+                                <h4 class="font-bold text-amber-700 border-b pb-1 mt-4">紀錄保存期限 (保規§20,21)</h4>
+                                <ul class="list-disc pl-5">
+                                    <li>一般體檢/健檢/夜間：<strong>7年</strong>。</li>
+                                    <li>特殊體檢/健檢 (高溫,噪音,鉛等)：<strong>10年</strong>。</li>
+                                    <li><strong>特定致癌物：<span class="text-red-600 text-lg font-black">30年</span></strong> (游離輻射, 粉塵, 石綿, 苯, 氯乙烯, 鉻, 砷, 鎘, 甲醛, 1,3-丁二烯等16項)。</li>
+                                </ul>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div class="group border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden relative">
+                        <div class="absolute right-4 top-4 z-10">
+                            <input type="checkbox" id="chk-mod8-2" class="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer progress-check" onchange="updateProgress()">
+                        </div>
+                        <details class="w-full" open>
+                            <summary class="px-5 py-4 cursor-pointer font-bold text-lg text-slate-800 bg-slate-50 hover:bg-slate-100 flex items-center justify-between pr-12 select-none">
+                                女性勞工母性健康保護
+                                <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-5 py-4 border-t border-slate-100 text-slate-700 space-y-3 text-sm">
+                                <p class="font-bold text-indigo-700">禁止從事工作 (§30)</p>
+                                <ul class="list-disc pl-5">
+                                    <li><strong>妊娠中：</strong>礦坑, 鉛, 異常氣壓, 弓形蟲/德國麻疹, 致病微生物, 危害化學品(CS2, TCE, 砷, 汞), 鑿岩機振動, 重物, 輻射, 起重機, 橡膠滾輾。</li>
+                                    <li><strong>分娩後未滿1年：</strong>礦坑, 鉛, 鑿岩機振動, 重物。(部分工作書面同意可解除)。</li>
+                                </ul>
+
+                                <p class="font-bold text-red-700 mt-4 border-t pt-2">風險分級管理 (母性辦法§9)</p>
+                                <div class="bg-red-50 p-3 rounded-lg border border-red-100 space-y-2">
+                                    <div><strong>第一級：</strong>濃度 < 1/10 PEL，或醫師評估無害。</div>
+                                    <div><strong>第二級：</strong>濃度 1/10 ~ 1/2 PEL，或醫師評估可能影響。<br><span class="text-xs text-slate-500">→ 職醫面談指導，採危害預防。</span></div>
+                                    <div class="font-bold text-red-600">第三級：濃度 ≥ 1/2 PEL，或醫師評估有危害。<br><span class="text-xs font-normal text-slate-700">→ 立即改善環境，重新評估。依建議變更條件/調換工作。</span></div>
+                                </div>
+                                <p class="text-xs mt-2 text-slate-500">鉛作業標準不同：<5 (一級), 5~10 (二級), >=10 µg/dl (三級)。</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 模組8 測驗區 -->
+            <div class="mt-10 bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100">
+                <h3 class="text-lg font-bold text-indigo-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-question"></i> 勞工健康保護法規 自我測驗</h3>
+                
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200 mb-4">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q1.</span> 依據勞工健康保護規則，關於特定致癌物（如游離輻射、石綿、苯等16項）之特殊健康檢查紀錄，雇主應至少保存多少年？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q8_1" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 7年</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q8_1" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 10年</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q8_1" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 20年</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q8_1" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 30年</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'D', '一般健檢存7年，普通特殊健檢存10年，但游離輻射、石綿等16項特定致癌物因潛伏期極長，法規要求嚴格保存30年。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+
+                <div class="quiz-container bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-3"><span class="text-indigo-600 mr-2">Q2.</span> 配合2026年7月新制，一般勞工健康檢查的頻率，滿 60 歲以上勞工應多久檢查一次？</h4>
+                    <div class="space-y-2 text-sm">
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q8_2" value="A" class="w-4 h-4 text-indigo-600"><span class="ml-2">(A) 每3年一次</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q8_2" value="B" class="w-4 h-4 text-indigo-600"><span class="ml-2">(B) 每2年一次</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q8_2" value="C" class="w-4 h-4 text-indigo-600"><span class="ml-2">(C) 每年一次</span></label>
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"><input type="radio" name="q8_2" value="D" class="w-4 h-4 text-indigo-600"><span class="ml-2">(D) 每半年一次</span></label>
+                    </div>
+                    <button onclick="checkQuiz(this, 'C', '新制下修老年健檢門檻(從65歲下修至60歲)，故滿60歲以上勞工需每年實施一次一般健康檢查。')" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium shadow-sm">查看解答</button>
+                    <div class="quiz-feedback hidden mt-4 p-4 rounded-lg text-sm"></div>
+                </div>
+            </div>
+
+            <!-- Conclusion spacing -->
+            <div class="h-24"></div>
+        </main>
+    </div>
+
+    <script>
+        // Module switching logic
+        function switchModule(modId) {
+            // Hide all modules
+            document.querySelectorAll('.module-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Show target
+            document.getElementById(modId).classList.add('active');
+            
+            // Update nav styling
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Update header title
+            const title = event.currentTarget.innerText;
+            document.getElementById('header-title').innerText = title;
+
+            // Scroll to top
+            document.getElementById('main-scroll-area').scrollTop = 0;
+
+            // Close sidebar on mobile
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+        }
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+            }
+        }
+
+        // Progress Tracking Logic
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('.progress-check');
+            const total = checkboxes.length;
+            let checked = 0;
+            
+            checkboxes.forEach(chk => {
+                if (chk.checked) checked++;
+                // Save state
+                localStorage.setItem(chk.id, chk.checked);
+            });
+            
+            const percentage = total === 0 ? 0 : Math.round((checked / total) * 100);
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('overall-progress').innerText = percentage + '%';
+        }
+
+        function loadProgress() {
+            const checkboxes = document.querySelectorAll('.progress-check');
+            checkboxes.forEach(chk => {
+                const savedState = localStorage.getItem(chk.id);
+                if (savedState === 'true') {
+                    chk.checked = true;
+                }
+            });
+            updateProgress();
+        }
+
+        // Quiz checking logic
+        function checkQuiz(btn, correctValue, explanation) {
+            const container = btn.closest('.quiz-container');
+            const radios = container.querySelectorAll('input[type="radio"]');
+            let selectedValue = null;
+            let selectedLabel = null;
+
+            // Find selected radio
+            radios.forEach(r => {
+                if (r.checked) {
+                    selectedValue = r.value;
+                    selectedLabel = r.closest('label');
+                }
+            });
+
+            const feedbackDiv = container.querySelector('.quiz-feedback');
+
+            // If nothing selected, show warning but don't disable
+            if (!selectedValue) {
+                feedbackDiv.classList.remove('hidden', 'bg-green-50', 'text-green-800', 'border-green-200', 'bg-red-50', 'text-red-800', 'border-red-200');
+                feedbackDiv.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+                feedbackDiv.innerHTML = `<p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> 請先選擇一個選項再查看解答喔！</p>`;
+                return;
+            }
+
+            // Lock the answers
+            radios.forEach(r => r.disabled = true);
+            
+            // Clear previous states
+            feedbackDiv.className = 'quiz-feedback mt-4 p-4 rounded-lg text-sm border';
+
+            if (selectedValue === correctValue) {
+                selectedLabel.classList.replace('border', 'border-2');
+                selectedLabel.classList.add('bg-green-100', 'border-green-500');
+                
+                feedbackDiv.classList.add('bg-green-50', 'text-green-800', 'border-green-200');
+                feedbackDiv.innerHTML = `<p class="font-bold mb-1 text-base"><i class="fa-solid fa-check-circle mr-1 text-green-600"></i> 答對了！</p><p class="mt-2 text-slate-700 leading-relaxed">${explanation}</p>`;
+            } else {
+                selectedLabel.classList.replace('border', 'border-2');
+                selectedLabel.classList.add('bg-red-100', 'border-red-400');
+                
+                // Highlight correct answer
+                radios.forEach(r => {
+                    if(r.value === correctValue) {
+                        const correctLabel = r.closest('label');
+                        correctLabel.classList.replace('border', 'border-2');
+                        correctLabel.classList.add('bg-green-50', 'border-green-500');
+                        correctLabel.innerHTML += ' <span class="ml-auto text-xs font-bold text-green-600"><i class="fa-solid fa-arrow-left"></i> 正確解答</span>';
+                    }
+                });
+
+                feedbackDiv.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
+                feedbackDiv.innerHTML = `<p class="font-bold mb-1 text-base"><i class="fa-solid fa-times-circle mr-1 text-red-500"></i> 答錯了！正確答案是 (${correctValue})。</p><p class="mt-2 text-slate-700 leading-relaxed">${explanation}</p>`;
+            }
+            
+            // Hide the check button after confirming
+            btn.style.display = 'none'; 
+        }
+
+        // Initialize on load
+        window.onload = () => {
+            loadProgress();
+        };
+    </script>
+</body>
+</html>
